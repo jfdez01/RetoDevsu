@@ -1,0 +1,62 @@
+# Informe Técnico: Análisis de Calidad y Automatización en Saucedemo.com
+
+## 1. Introducción y Objetivo
+El presente documento detalla el análisis técnico realizado sobre el entorno de pruebas
+[Saucedemo.com](https://www.saucedemo.com/). Como parte de mi labor de automatización,
+el objetivo ha sido implementar un framework basado en el **Patrón Screenplay** (Serenity BDD + Java)
+capaz no solo de ejecutar flujos "happy path", sino de auditar la estabilidad, integridad y
+respuesta del sistema ante escenarios diversos, simulando comportamientos de usuario realistas y casos de borde.
+
+## 2. Hallazgos por Usuario: Auditoría Técnica
+Tras una ejecución de la suite de pruebas, he documentado los siguientes hallazgos divididos por
+perfil de usuario:
+
+*   **standard_user**: El flujo de autenticación es exitoso, sin embargo, se detectaron deficiencias en la integridad de datos:
+el campo "Zip Code" permite el ingreso de caracteres alfabéticos, contraviniendo las reglas de validación postal.
+Asimismo, la funcionalidad "Reset App State" presenta un comportamiento nulo, lo cual impide la limpieza correcta
+del entorno durante la ejecución de pruebas.
+
+*   **locked_out_user**: El sistema maneja correctamente el bloqueo de acceso mostrando el mensaje
+"Epic sadface: Sorry, this user has been locked out". No obstante, se halló una falla crítica de integración al
+registrarse peticiones fallidas (error 503) hacia la URL 'https://submit.backtrace.io/UNIVERSE/TOKEN/json',
+lo que indica una gestión de excepciones deficiente en el backend ante bloqueos de usuario.
+
+
+*   **problem_user**: Se identificó un defecto de regresión visual severo; la lógica de carga de recursos es incorrecta,
+provocando que todos los elementos del catálogo desplieguen la imagen de un perro en lugar de los productos
+correspondientes, degradando la experiencia del usuario y la coherencia del sitio.
+
+*   **performance_glitch_user**: La aplicación exhibe problemas graves de rendimiento y latencia. Se detectó que el botón
+"Continue Shopping" carece de validaciones de *debounce* o bloqueo post-clic, permitiendo múltiples peticiones concurrentes
+hacia el servidor que saturan la navegación y ralentizan.
+
+*   **error_user**: Se encontró un bloqueo crítico en el proceso de Checkout. Al intentar completar el formulario,
+el campo "Last Name" dispara un error 503 (Service Unavailable), impidiendo la finalización del flujo de compra
+y demostrando una falta de robustez en los microservicios de registro.
+
+
+*   **visual_user**: Se presentan fallas de maquetación visual, donde los botones no respetan la alineación de diseño
+estándar. Más preocupante es la carencia de reglas de validación en el formulario de Checkout,
+donde ningún campo es marcado como obligatorio, permitiendo la finalización de un proceso de compra con datos vacíos,
+lo cual es una vulnerabilidad de negocio.
+
+## 3. Arquitectura del Framework (Screenplay Pattern)
+Mi enfoque en este proyecto fue implementar el patrón **Screenplay**, el cual ha demostrado ser superior a los modelos
+tradicionales (como Page Object Model) debido a:
+
+*   **Encapsulamiento**: He separado las responsabilidades en `Tasks` para flujos de negocio, `Questions` para validaciones
+de estado y `Interactions` para acciones atómicas.
+
+*   **Resiliencia**: Gracias a la capa de `userinterfaces` y el uso de selectores, el framework es altamente
+mantenible ante cambios en la interfaz.
+
+*   **Reportabilidad**: La integración con Serenity permite que cada uno de los errores mencionados anteriormente
+quede documentado con capturas de pantalla, *logs* de red y estados del actor, facilitando enormemente el diagnóstico
+para el equipo de desarrollo.
+
+## 4. Conclusión Final
+Este ejercicio ha confirmado que, incluso en interfaces aparentemente simples, la automatización es indispensable
+para descubrir fallas que la prueba manual suele omitir. La detección de errores 503, problemas de concurrencia y
+falta de validaciones en formularios, categorizan estos defectos como puntos críticos para cualquier
+despliegue. Mi framework ha demostrado estar listo para integrarse dentro de un pipeline
+ de CI/CD, asegurando que ninguna de estas regresiones llegue a producción.

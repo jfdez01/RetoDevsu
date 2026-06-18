@@ -1,0 +1,39 @@
+# INFORME DE HALLAZGOS Y CONCLUSIONES - PRUEBAS DE AUTOMATIZACIÓN
+
+## 1. ANÁLISIS DE HALLAZGOS TÉCNICOS
+
+* **Eficiencia en el Ciclo de Vida de Pruebas:** La transición a un framework automatizado mediante Karate y Gradle
+ha permitido la ejecución repetible de escenarios críticos (CRUD), eliminando el sesgo del error humano y garantizando
+consistencia en cada iteración del desarrollo.
+
+* **Orquestación de Datos:** La implementación de variables dinámicas permitió gestionar el ciclo de vida de la entidad
+'Pet' de forma aislada, garantizando la idempotencia entre escenarios y asegurando que las pruebas sean independientes
+y ejecutables en paralelo.
+
+* **Debilidades en la Validación de Datos (Contract Testing):** Durante la ejecución de pruebas de frontera
+(*Boundary Testing*), se identificaron riesgos críticos en la integridad de los datos en los métodos
+**POST (/pet)** y **PUT (/pet)**:
+
+* **Ausencia de Validación de Nulos/Vacíos:** Ambos endpoints permiten el registro y actualización de mascotas con
+nombres vacíos o nulos, lo que evidencia una falta de reglas de negocio estrictas en la capa de persistencia del backend.
+* **Falta de Sanitización de Entrada:** Se confirmó que la API persiste nombres que superan los 100 caracteres,
+omitiendo validaciones de longitud. Esta vulnerabilidad de diseño podría derivar en problemas de rendimiento,
+truncamiento de datos o desbordamiento en las interfaces consumidoras o en la base de datos subyacente.
+
+* **Gestión de Dependencias:** La adopción de Gradle consolidó las librerías bajo el scope,
+ manteniendo el entorno de pruebas limpio, escalable y aislado del artefacto de producción.
+
+## 2. CONCLUSIONES DEL EJERCICIO
+
+* **Escalabilidad de la Solución:** La arquitectura BDD (*Behavior-Driven Development*) basada en archivos
+'.feature' facilita la expansión del proyecto. Esta estructura permite añadir nuevos casos de prueba de forma modular,
+promoviendo un mantenimiento eficiente a largo plazo y una alta legibilidad para equipos multidisciplinarios.
+
+* **Ventajas Estratégicas:** Esta solución es nativa para entornos de Integración y Despliegue Continuo (CI/CD).
+La capacidad de detectar tempranamente brechas de validación (como las identificadas en los métodos POST y PUT)
+durante el pipeline es una ventaja competitiva crucial para mantener la calidad del producto.
+
+* **Calidad de Software:** El uso de Karate ha permitido verificar no solo la conectividad,
+sino la robustez de la lógica de negocio. Identificar que los métodos de creación y actualización permiten
+campos no restringidos subraya la importancia fundamental de la automatización de pruebas para exponer
+vulnerabilidades de diseño y debilidades contractuales antes de que el software alcance los entornos productivos.

@@ -1,0 +1,72 @@
+buildscript {
+    dependencies {
+        classpath "net.serenity-bdd:serenity-single-page-report:4.0.15"
+    }
+}
+
+plugins {
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.0.15'
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+}
+
+
+defaultTasks 'clean', 'test', 'aggregate'
+
+group = 'com.automation.e2e'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+}
+
+sourceCompatibility = 16
+targetCompatibility = 16
+
+ext {
+    seleniumVersion = '4.18.1'
+    cucumberVersion = '7.14.1'
+    testngVersion = '7.8.0'
+    serenityVersion = '4.0.15'
+    slf4jVersion = '2.0.9'
+    assertjCoreVersion = '3.24.2'
+    javafakerVersion = '1.0.2'
+}
+
+dependencies {
+    implementation "org.seleniumhq.selenium:selenium-java:${seleniumVersion}"
+    testImplementation "org.testng:testng:${testngVersion}"
+    implementation "io.cucumber:cucumber-java:${cucumberVersion}"
+    testImplementation "io.cucumber:cucumber-junit:${cucumberVersion}"
+    implementation "net.serenity-bdd:serenity-core:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-junit:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-reports:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-screenplay-rest:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-cucumber:${serenityVersion}"
+    testImplementation "org.slf4j:slf4j-simple:${slf4jVersion}"
+    testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.8.0'
+    implementation group: 'com.google.code.gson', name: 'gson', version: '2.8.5'
+    implementation group: 'org.json', name: 'json', version: '20190722'
+    implementation 'com.googlecode.json-simple:json-simple:1.1.1'
+    testImplementation "org.assertj:assertj-core:${assertjCoreVersion}"
+    implementation "com.github.javafaker:javafaker:$javafakerVersion"
+
+
+}
+
+test {
+    testLogging.showStandardStreams = true
+    systemProperties System.getProperties()
+}
+
+serenity {
+    testRoot = "com.automation.e2e.runners"
+    requirementsBaseDir = "src/test/resources/com.automation.e2e/features"
+    reports = ["single-page-html"]
+}
+
+gradle.startParameter.continueOnFailure = true
+test.finalizedBy(aggregate)

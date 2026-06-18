@@ -1,0 +1,61 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.tuempresa.automation'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    karateVersion = '1.4.1'
+}
+
+dependencies {
+
+    // Karate
+    testImplementation "com.intuit.karate:karate-junit5:${karateVersion}"
+
+    // Logging
+    testImplementation 'org.slf4j:slf4j-simple:2.0.17'
+
+    // Utilidades JSON
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.20.0'
+
+    // Utilidades generales
+    implementation 'org.apache.commons:commons-lang3:3.19.0'
+
+}
+
+test {
+
+    useJUnitPlatform()
+
+    systemProperty "karate.options",
+            System.properties.getProperty("karate.options")
+
+    systemProperty "karate.env",
+            System.properties.getProperty("karate.env")
+
+    outputs.upToDateWhen { false }
+
+    testLogging {
+        events "PASSED", "FAILED", "SKIPPED"
+    }
+}
+
+sourceSets {
+    test {
+        resources {
+            srcDir file('src/test/java')
+            exclude '*/.java'
+        }
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_19
+    targetCompatibility = JavaVersion.VERSION_19
+}
